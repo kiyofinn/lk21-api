@@ -22,8 +22,11 @@ import {
 } from '../controllers/series';
 
 import { downloadMovie, downloadSeries } from '@/controllers/download';
+import { getSocialProfile } from '@/controllers/social';
 
 const router: IRouter = Router();
+
+router.get('/social/:platform/:username', getSocialProfile);
 
 router.get('/movies', latestMovies);
 router.get('/popular/movies', popularMovies);
