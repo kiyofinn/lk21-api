@@ -6,6 +6,7 @@ import express, { Application, Request, Response } from 'express';
 import morgan from 'morgan';
 import cors from 'cors';
 import routes from '@/routes';
+import path from 'path';
 
 const app: Application = express();
 
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(morgan('tiny'));
 app.use(cors({ origin: '*' }));
+app.use(express.static('public'));
 
 app.use(routes);
 
@@ -25,6 +27,10 @@ app.get('/', (req: Request, res: Response) => {
             ND_URL: process.env.ND_URL,
         },
     });
+});
+
+app.get('/web', (req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
 export default app;

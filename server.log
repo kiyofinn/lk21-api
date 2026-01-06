@@ -1,0 +1,10 @@
+
+> lk21-api@1.0.0 start
+> node dist/index.js
+
+[8080] server running
+GET /web 200 4672 - 7.950 ms
+GET / 200 4672 - 1.883 ms
+GET /web 200 4672 - 2.158 ms
+GET /web 200 4672 - 1.289 ms
+GET /social/soundcloud/skrillex 200 127 - 481.600 ms

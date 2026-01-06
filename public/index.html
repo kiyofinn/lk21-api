@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Profile Fetcher</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 2rem;
+        }
+        #profile-image {
+            max-width: 100%;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .error {
+            color: red;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Profile Fetcher</h1>
+        <div class="form-group">
+            <label for="platform">Platform</label>
+            <select id="platform">
+                <option value="soundcloud">SoundCloud</option>
+                <option value="github">GitHub</option>
+                <option value="twitter">Twitter</option>
+                <option value="twitch">Twitch</option>
+                <option value="instagram">Instagram</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="username">Username / URL</label>
+            <input type="text" id="username" placeholder="Enter username">
+        </div>
+        <button onclick="fetchProfile()">Fetch Profile</button>
+
+        <div id="result">
+            <p id="loading" style="display: none;">Loading...</p>
+            <p id="error-msg" class="error"></p>
+            <img id="profile-image" src="" alt="Profile Picture">
+        </div>
+    </div>
+
+    <script>
+        async function fetchProfile() {
+            const platform = document.getElementById('platform').value;
+            let username = document.getElementById('username').value.trim();
+            const resultDiv = document.getElementById('result');
+            const img = document.getElementById('profile-image');
+            const errorMsg = document.getElementById('error-msg');
+            const loading = document.getElementById('loading');
+
+            if (!username) {
+                alert('Please enter a username');
+                return;
+            }
+
+            // Encode username if needed (for custom URLs)
+            if (platform === 'custom') {
+                 username = encodeURIComponent(username);
+            }
+
+            // Reset UI
+            img.style.display = 'none';
+            img.src = '';
+            errorMsg.innerText = '';
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch(`/social/${platform}/${username}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to fetch profile');
+                }
+
+                if (data.imageUrl) {
+                    img.src = data.imageUrl;
+                    img.style.display = 'block';
+                } else {
+                    throw new Error('No image found');
+                }
+            } catch (error) {
+                errorMsg.innerText = error.message;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
